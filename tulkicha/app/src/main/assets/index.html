@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tungi tulkicha</title>
+<meta name="claude:search" content="O‘zbekcha kichik platformer va jumboq o‘yini. Tulkicha tungi o‘rmonda sakraydi, quti suradi, yaltiroq qurtlarni yig‘ib nemischa so‘z o‘rganadi. Uchta bosqich, telefon tugmalari yoki klaviatura bilan.">
+<style>
+body{margin:0;background:#0d1230;color:#e9ecff;font:16px system-ui,sans-serif;text-align:center;user-select:none;-webkit-user-select:none}
+main{max-width:720px;margin:0 auto;padding:10px}canvas{width:100%;border-radius:14px;display:block}
+#msg{min-height:48px;margin:10px 0;font-size:18px}
+.k{display:flex;gap:10px}.k button{flex:1;font-size:28px;padding:22px 0;border-radius:18px;border:0;background:#29336b;color:#fff;touch-action:none;-webkit-touch-callout:none}.k button:active{background:#4b5ac0}
+</style>
+</head>
+<body>
+<main>
+<canvas id="c" width="480" height="360"></canvas>
+<div id="msg">✨ Yaltiroq qurtlarni yig‘ib, yashil chiroqqa boring.</div>
+<div class="k"><button data-k="l" aria-label="Chapga">◀</button><button data-k="r" aria-label="O‘ngga">▶</button><button data-k="j" aria-label="Sakrash">⤒</button></div>
+</main>
+<script>
+const G=280,cv=document.getElementById('c'),x=cv.getContext('2d'),msg=document.getElementById('msg');
+// s: yer va toshlar [x,y,en,boy], t: tikanlar [x,en], b: quti x, f: qurtlar [x,y,so‘z]
+const L=[
+ {s:[[0,G,420,80],[500,G,300,80],[890,G,500,80],[620,225,90,18]],t:[[1040,60]],f:[[250,250,'der Fuchs: tulki'],[665,190,'der Baum: daraxt'],[1180,250,'die Nacht: tun']],end:1300},
+ {s:[[0,G,1400,80],[700,150,90,130]],t:[[1000,70]],b:380,f:[[200,250,'der Mond: oy'],[745,115,'der Stern: yulduz'],[1170,250,'der Wald: o‘rmon']],end:1300},
+ {s:[[0,G,300,80],[380,G,120,80],[590,G,110,80],[780,G,800,80],[1220,150,90,130]],t:[[880,60]],b:1010,f:[[440,230,'das Licht: yorug‘lik'],[645,230,'der Stein: tosh'],[1265,115,'das Haus: uy']],end:1480}];
+let n=0,l,p,box,got,done=false,keys={},t=0;
+function load(){l=L[n];p={x:40,y:G-30,w:26,h:30,vx:0,vy:0,on:false,d:1};box=l.b?{x:l.b,y:G-50,w:50,h:50,vy:0}:null;got=l.f.map(()=>false)}
+const hit=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
+const solids=()=>l.s.map(([x,y,w,h])=>({x,y,w,h}));
+function fallY(o){o.vy=Math.min(o.vy+.6,12);o.y+=o.vy;let on=false;
+ for(const s of [...solids(),...(box&&o!==box?[box]:[])])if(hit(o,s)){if(o.vy>0){o.y=s.y-o.h;on=true}else o.y=s.y+s.h;o.vy=0}return on}
+function step(){
+ if(done)return;t++;
+ const dx=(keys.r?3.6:0)-(keys.l?3.6:0);if(dx)p.d=Math.sign(dx);
+ if(keys.j&&p.on){p.vy=-11.5;p.on=false}
+ p.x=Math.max(0,p.x+dx);
+ for(const s of solids())if(hit(p,s))p.x=dx>0?s.x-p.w:s.x+s.w;
+ if(box&&hit(p,box)){const old=box.x;box.x+=dx>0?2:-2;if(solids().some(s=>hit(box,s)))box.x=old;p.x=dx>0?box.x-p.w:box.x+box.w}
+ p.on=fallY(p);if(box)fallY(box);
+ l.f.forEach(([fx,fy,w],i)=>{if(!got[i]&&Math.hypot(p.x+13-fx,p.y+15-fy)<30){got[i]=true;msg.textContent='✨ '+w}});
+ if(p.y>380||l.t.some(([a,w])=>p.x+p.w-4>a&&p.x+4<a+w&&p.y+p.h>G-14)){load();msg.textContent='Voy! Yana urinib ko‘ring.'}
+ if(p.x>l.end){if(n<L.length-1){n++;load();msg.textContent=(n+1)+'-bosqich. Baland toshga chiqish uchun qutini suring.'}else{done=true;msg.textContent='🎉 Barakalla! Tulkicha uyiga yetdi. Qayta o‘ynash uchun ⤒ tugmasini bosing.'}}
+}
+const poly=(c,pts)=>{x.fillStyle=c;x.beginPath();pts.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.fill()};
+const dot=(c,a,b,r)=>{x.fillStyle=c;x.beginPath();x.arc(a,b,r,0,7);x.fill()};
+function draw(){
+ const cam=Math.max(0,p.x-190);
+ const g=x.createLinearGradient(0,0,0,360);g.addColorStop(0,'#17205a');g.addColorStop(1,'#7a5fa8');x.fillStyle=g;x.fillRect(0,0,480,360);
+ dot('#ffe9a8',390,60,28);
+ for(let i=-1;i<8;i++){const a=i*90-(cam*.3%90);poly('#2b2a68',[[a,300],[a+45,120+(i+Math.floor(cam*.3/90))%3*30],[a+90,300]])}
+ x.save();x.translate(-cam,0);
+ for(const[a,b,w,h]of l.s){x.fillStyle='#090b1c';x.fillRect(a,b,w,h);x.fillStyle='#3f7d6e';x.fillRect(a,b,w,4)}
+ for(const[a,w]of l.t)for(let i=0;i<w;i+=12)poly('#ff6b6b',[[a+i,G],[a+i+6,G-16],[a+i+12,G]]);
+ if(box){x.fillStyle='#8a5a33';x.fillRect(box.x,box.y,50,50);x.strokeStyle='#d9a066';x.lineWidth=3;x.strokeRect(box.x+4,box.y+4,42,42)}
+ l.f.forEach(([a,b],i)=>{if(!got[i]){const y=b+Math.sin(t/20+i)*4;dot('#fff59a44',a,y,13);dot('#fff59a',a,y,5)}});
+ x.fillStyle='#8dffb0';x.fillRect(l.end+8,225,6,55);dot('#8dffb055',l.end+11,218,22);dot('#8dffb0',l.end+11,218,10);
+ // tulkicha
+ x.translate(p.x+13,p.y);x.scale(p.d,1);const o='#ff8a3d';
+ poly(o,[[-8,22],[-30,6],[-26,28]]);poly('#fff',[[-30,6],[-28,15],[-23,11]]);
+ x.fillStyle=o;x.fillRect(-12,14,22,12);x.fillRect(-10,25,4,5);x.fillRect(4,25,4,5);
+ poly(o,[[-2,6],[1,-5],[7,4],[12,-4],[15,8],[21,17],[6,21]]);dot('#111',9,11,2);dot('#111',20,17,2);
+ x.restore();
+}
+function press(k,v){keys[k]=v;if(done&&k==='j'&&v){done=false;n=0;load();keys={};msg.textContent='✨ Yana boshladik!'}}
+document.querySelectorAll('[data-k]').forEach(b=>{const k=b.dataset.k;b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);press(k,true)};b.onpointerup=b.onpointercancel=()=>press(k,false);b.oncontextmenu=e=>e.preventDefault()});
+const map={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'j',' ':'j'};
+for(const[ev,v]of[['keydown',true],['keyup',false]])addEventListener(ev,e=>{if(map[e.key]){e.preventDefault();press(map[e.key],v)}});
+addEventListener('blur',()=>keys={});
+load();let last=0,acc=0;
+requestAnimationFrame(function loop(now){acc+=Math.min(100,now-(last||now));last=now;while(acc>=16.6){step();acc-=16.6}draw();requestAnimationFrame(loop)});
+</script>
+</body>
+</html>
