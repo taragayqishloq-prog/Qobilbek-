@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wortix: nemis so‘zlari</title>
+<meta name="claude:search" content="Bolalar uchun nemis tili A1 lug‘at o‘yini, o‘zbekcha. Har kuni 10 ta yangi so‘z kartochkalarda o‘rganiladi va o‘yinlar bilan mustahkamlanadi. Ketma-ket kunlar va yulduzlar hisoblanadi.">
+<style>
+:root{--bg:#fff8e7;--card:#fff;--ink:#24304a;--mut:#6b7590;--a:#5b4bdb;--ok:#1d9a5b;--no:#d64545;--line:#eadfc4;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#171a2b;--card:#232740;--ink:#f1f2fa;--mut:#a7adc8;--a:#8f82ff;--line:#383d5e}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,sans-serif}
+main{max-width:460px;margin:0 auto;padding:16px}
+h1{font-size:24px;margin:4px 0 12px}p{margin:8px 0}.mut{color:var(--mut);font-size:15px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px;margin:12px 0;text-align:center}
+button{font:inherit;font-weight:600;color:var(--ink);background:var(--card);border:2px solid var(--line);border-bottom-width:5px;border-radius:16px;padding:12px;width:100%;cursor:pointer;margin:5px 0}
+button.p{background:var(--a);border-color:var(--a);color:#fff}button.ok{background:var(--ok);border-color:var(--ok);color:#fff}button.no{background:var(--no);border-color:var(--no);color:#fff}
+button:disabled{cursor:default;opacity:.55}button.ok:disabled,button.no:disabled{opacity:1}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:8px}.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.big{font-size:32px;font-weight:800;margin:6px 0;overflow-wrap:anywhere}.em{font-size:72px;line-height:1.2}
+.bar{height:12px;background:var(--line);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ok)}
+.stats{display:flex;gap:8px}.stats .card{flex:1;margin:0;padding:10px}.stats b{display:block;font-size:22px}
+.row{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);text-align:left}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+// article|nemischa|o‘zbekcha|belgi  (muhimlik tartibida)
+const RAW=`
+|Hallo|salom|👋;|Tschüss|xayr|🙋;|Danke|rahmat|🙏;|Bitte|iltimos, marhamat|🤲;|Ja|ha|✅;|Nein|yo‘q|❌;die|Mutter|ona|👩;der|Vater|ota|👨;die|Familie|oila|👨‍👩‍👧‍👦;der|Freund|do‘st|🤝
+der|Bruder|aka, uka|👦;die|Schwester|opa, singil|👧;die|Oma|buvi|👵;der|Opa|buva|👴;das|Kind|bola|🧒;das|Baby|chaqaloq|👶;die|Schule|maktab|🏫;der|Lehrer|o‘qituvchi|👨‍🏫;das|Buch|kitob|📖;der|Stift|ruchka, qalam|✏️
+das|Heft|daftar|📓;die|Tasche|sumka|👜;der|Tisch|stol|🪑🍽️;der|Stuhl|stul|🪑;das|Haus|uy|🏠;die|Tür|eshik|🚪;das|Fenster|deraza|🪟;das|Bett|karavot|🛏️;die|Lampe|chiroq|💡;das|Zimmer|xona|🛋️
+das|Brot|non|🍞;das|Wasser|suv|💧;die|Milch|sut|🥛;der|Apfel|olma|🍎;die|Banane|banan|🍌;das|Ei|tuxum|🥚;der|Käse|pishloq|🧀;das|Fleisch|go‘sht|🥩;der|Saft|sharbat|🧃;der|Tee|choy|🍵
+der|Hund|it|🐶;die|Katze|mushuk|🐱;der|Vogel|qush|🐦;der|Fisch|baliq|🐟;das|Pferd|ot|🐴;die|Kuh|sigir|🐮;der|Löwe|sher|🦁;der|Elefant|fil|🐘;der|Bär|ayiq|🐻;die|Maus|sichqon|🐭
+|eins|bir|1️⃣;|zwei|ikki|2️⃣;|drei|uch|3️⃣;|vier|to‘rt|4️⃣;|fünf|besh|5️⃣;|sechs|olti|6️⃣;|sieben|yetti|7️⃣;|acht|sakkiz|8️⃣;|neun|to‘qqiz|9️⃣;|zehn|o‘n|🔟
+|rot|qizil|🔴;|blau|ko‘k|🔵;|grün|yashil|🟢;|gelb|sariq|🟡;|schwarz|qora|⚫;|weiß|oq|⚪;|groß|katta|🐘;|klein|kichik|🐜;|gut|yaxshi|👍;|schlecht|yomon|👎
+|essen|yemoq|🍽️;|trinken|ichmoq|🥤;|schlafen|uxlamoq|😴;|spielen|o‘ynamoq|⚽;|lesen|o‘qimoq|📚;|schreiben|yozmoq|📝;|gehen|yurmoq|🚶;|laufen|yugurmoq|🏃;|singen|kuylamoq|🎤;|malen|rasm chizmoq|🎨
+der|Kopf|bosh|🙂;das|Auge|ko‘z|👁️;das|Ohr|quloq|👂;die|Nase|burun|👃;der|Mund|og‘iz|👄;die|Hand|qo‘l|✋;der|Fuß|oyoq|🦶;die|Sonne|quyosh|☀️;der|Mond|oy|🌙;der|Baum|daraxt|🌳`;
+const W=RAW.trim().split(/[;\n]/).map(s=>{const[a,d,u,e]=s.split('|');return{a,d,u,e,f:(a?a+' ':'')+d}});
+const KEY='wortix1',N=10;
+const day=(o=0)=>{const x=new Date();x.setDate(x.getDate()+o);return x.getFullYear()+'-'+(x.getMonth()+1)+'-'+x.getDate()};
+let S={learned:0,stars:0,streak:0,last:'',date:'',cards:false,games:{},weak:{}};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+function newDay(){
+ if(S.date===day())return;
+ if(S.cards)S.learned=Math.min(W.length,S.learned+N); // kecha o‘rganilganlar
+ if(S.last!==day(-1)&&S.last!==day())S.streak=0;
+ S.date=day();S.cards=false;S.games={};save();
+}
+const app=document.getElementById('app');
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const today=()=>{const t=W.slice(S.learned,S.learned+N);return t.length?t:mix(W).slice(0,N)};
+// bugungi so‘zlar + qiyin so‘zlar takrori
+const pool=()=>{const t=today(),w=mix(W.filter(x=>S.weak[x.d]&&!t.includes(x))).slice(0,4);return mix([...t,...w])};
+function say(t){try{if(window.AndroidTTS)return AndroidTTS.say(t);const u=new SpeechSynthesisUtterance(t);u.lang='de-DE';u.rate=.8;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function el(html){app.innerHTML=html;window.scrollTo(0,0)}
+const $=s=>app.querySelector(s);
+function btn(box,text,fn,cls=''){const b=document.createElement('button');b.textContent=text;b.className=cls;b.onclick=()=>fn(b);$(box).appendChild(b);return b}
+function hdr(title,i,n){el(`<button id="back" style="width:auto;padding:6px 14px">← Orqaga</button><h1>${title}</h1><div class="bar"><i style="width:${100*i/n}%"></i></div><div id="c"></div>`);$('#back').onclick=home}
+const GAMES=[['quiz','🎯 To‘g‘risini top'],['pairs','🧩 Juftlik'],['article','🚦 der, die, das'],['spell','🔤 Harflardan yig‘']];
+function home(){
+ newDay();
+ const done=Object.keys(S.games).length,all=S.cards&&done>=3;
+ el(`<h1>🦊 Wortix</h1><div class="stats"><div class="card"><b>🔥 ${S.streak}</b>kun</div><div class="card"><b>⭐ ${S.stars}</b>yulduz</div><div class="card"><b>📚 ${Math.min(W.length,S.learned+(S.cards?N:0))}</b>so‘z</div></div>
+ <div class="card"><p><b>${all?'🏆 Barakalla! Bugungi vazifa bajarildi.':'Bugungi vazifa: so‘zlar + 3 ta o‘yin'}</b></p><div class="bar"><i style="width:${25*((S.cards?1:0)+Math.min(3,done))}%"></i></div></div>
+ <div id="a"></div><h1>O‘yinlar</h1>${S.cards?'':'<p class="mut">Avval bugungi so‘zlarni o‘rganing.</p>'}<div class="g" id="g"></div><div id="z"></div>`);
+ btn('#a',(S.cards?'✅':'▶️')+' Bugungi 10 so‘z',()=>cards(0),'p');
+ GAMES.forEach(([k,t])=>{const b=btn('#g',(S.games[k]?'✅ ':'')+t,()=>({quiz,pairs,article,spell})[k]());b.disabled=!S.cards});
+ btn('#z','📖 Mening lug‘atim',list);
+}
+function cards(i){
+ const t=today(),w=t[i];hdr('Yangi so‘zlar',i+1,t.length);
+ $('#c').innerHTML=`<div class="card"><div class="em">${w.e}</div><div class="big">${w.f}</div><p style="font-size:22px">${w.u}</p></div><p class="mut">So‘zni 3 marta ovoz chiqarib ayting.</p>`;
+ btn('#c','🔊 Eshitish',()=>say(w.f));
+ btn('#c',i<t.length-1?'Keyingi →':'Yodladim! 🎉',()=>{if(i<t.length-1)cards(i+1);else{if(!S.cards){S.cards=true;S.stars+=5;save()}home()}},'p');
+}
+function finish(key,right,total){
+ const first=!S.games[key],s=right===total?3:right>=total*.6?2:1;
+ if(right>=total*.6){S.games[key]=1;if(first){S.stars+=s;
+  if(Object.keys(S.games).length===3&&S.last!==day()){S.streak++;S.last=day()}}}
+ save();
+ el(`<div class="card"><div class="em">${right>=total*.6?'🎉':'💪'}</div><div class="big">${right} / ${total}</div><p>${right>=total*.6?'Zo‘r! '+'⭐'.repeat(s):'Yana bir urinib ko‘ring.'}</p></div><div id="c"></div>`);
+ btn('#c','Davom etish',home,'p');
+}
+const mark=(w,ok)=>{if(ok){if(S.weak[w.d]&&!--S.weak[w.d])delete S.weak[w.d]}else S.weak[w.d]=2;save()};
+// bitta savolli o‘yinlar uchun umumiy tanlov
+function choose(key,title,list,render,i=0,right=0){
+ if(i>=list.length)return finish(key,right,list.length);
+ const w=list[i];hdr(title,i,list.length);
+ const {q,opts,ans,cls}=render(w);
+ $('#c').innerHTML=`<div class="card">${q}</div><div class="${cls}" id="o"></div>`;
+ const bs=opts.map(o=>btn('#o',o,b=>{const ok=o===ans;mark(w,ok);bs.forEach(x=>x.disabled=true);
+  b.className=ok?'ok':'no';bs.find(x=>x.textContent===ans).className='ok';say(w.f);
+  setTimeout(()=>{if(b.isConnected)choose(key,title,list,render,i+1,right+ok)},ok?900:1800)}));
+}
+function quiz(){choose('quiz','To‘g‘risini top',pool(),w=>({
+ q:`<div class="em">${w.e}</div><div class="big">${w.u}</div>`,
+ opts:mix([w.f,...mix([...new Set(W.filter(x=>x.d!==w.d).map(x=>x.f))]).slice(0,3)]),ans:w.f,cls:'g'}))}
+function article(){
+ let l=pool().filter(w=>w.a);
+ if(l.length<6)l=l.concat(mix(W.slice(0,S.learned+N).filter(w=>w.a&&!l.includes(w))).slice(0,6-l.length));
+ choose('article','der, die yoki das?',l,w=>({q:`<div class="em">${w.e}</div><div class="big">___ ${w.d}</div><p>${w.u}</p>`,opts:['der','die','das'],ans:w.a,cls:'g3'}));
+}
+function pairs(){
+ const l=pool().slice(0,6);let sel=null,n=0,miss=0;hdr('Juftini top',0,l.length);
+ $('#c').innerHTML='<p class="mut">Nemischa so‘zni, keyin tarjimasini bosing.</p><div class="g"><div id="L"></div><div id="R"></div></div>';
+ mix(l).forEach(w=>btn('#L',w.f,b=>{if(sel)sel.b.className='';sel={w,b};b.className='p';say(w.f)}));
+ mix(l).forEach(w=>btn('#R',w.u,b=>{if(!sel)return;const s=sel;sel=null;
+  if(s.w===w){s.b.className=b.className='ok';s.b.disabled=b.disabled=true;$('.bar i').style.width=100*++n/l.length+'%';
+   if(n===l.length)setTimeout(()=>{if(b.isConnected)finish('pairs',Math.max(0,n-miss),n)},700)}
+  else{miss++;mark(s.w,false);s.b.className=b.className='no';setTimeout(()=>{if(!s.b.disabled&&sel?.b!==s.b)s.b.className='';if(!b.disabled)b.className=''},600)}}));
+}
+function spell(i=0,right=0,l){
+ l=l||pool().filter(w=>w.d.length<=9).slice(0,6);
+ if(i>=l.length)return finish('spell',right,l.length);
+ const w=l[i];hdr('Harflardan yig‘',i,l.length);let typed=[],tries=0;
+ $('#c').innerHTML=`<div class="card"><div class="em">${w.e}</div><p>${w.u}</p><div class="big" id="t"></div></div><div id="k" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px"></div><div id="x"></div>`;
+ const show=()=>$('#t').textContent=[...w.d].map((_,j)=>typed[j]?.c||'_').join(' ');
+ const reset=()=>{typed.forEach(x=>x.b.disabled=false);typed=[];show()};
+ mix([...w.d]).forEach(c=>btn('#k',c,b=>{if(typed.length>=w.d.length)return;typed.push({c,b});b.disabled=true;show();
+  if(typed.length<w.d.length)return;
+  if(typed.map(x=>x.c).join('')===w.d){$('#t').textContent='✅ '+w.f;say(w.f);mark(w,!tries);setTimeout(()=>{if(b.isConnected)spell(i+1,right+!tries,l)},1100)}
+  else{tries++;$('#t').textContent='❌ Qayta!';mark(w,false);setTimeout(reset,800)}}));
+ btn('#x','↺ Tozalash',reset);
+ btn('#x','O‘tkazib yuborish',()=>{mark(w,false);spell(i+1,right,l)});
+ show();
+}
+function list(){
+ const l=W.slice(0,S.learned+(S.cards?N:0));
+ el('<button id="back" style="width:auto;padding:6px 14px">← Orqaga</button><h1>Mening lug‘atim</h1><p class="mut">So‘zni bosib eshiting.</p><div id="c"></div>');$('#back').onclick=home;
+ if(!l.length)$('#c').textContent='Hali so‘z yo‘q. Bugungi 10 so‘zdan boshlang!';
+ l.forEach(w=>btn('#c',`${w.e} ${w.f}: ${w.u}${S.weak[w.d]?' 🔁':''}`,()=>say(w.f)));
+}
+home();
+</script>
+</body>
+</html>
