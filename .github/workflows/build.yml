@@ -1,5 +1,9 @@
 name: APK
-on: [push, workflow_dispatch]
+on:
+  push: { branches: [nex] }
+  workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -12,3 +16,11 @@ jobs:
       - run: gradle :app:assembleDebug
       - uses: actions/upload-artifact@v4
         with: { name: Nex-apk, path: app/build/outputs/apk/debug/app-debug.apk }
+      - name: APK'ni nex-apk shoxiga qo'yish
+        run: |
+          mkdir out && cp app/build/outputs/apk/debug/app-debug.apk out/Nex.apk
+          cd out && git init -q -b nex-apk
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add Nex.apk && git commit -qm "Nex APK"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" nex-apk
